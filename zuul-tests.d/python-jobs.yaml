@@ -975,6 +975,28 @@
       zuul_use_fetch_output: false
 
 - job:
+    name: zuul-jobs-test-fetch-subunit-output-uv
+    description: Test the fetch-subunit-output role with uv
+    files:
+      - roles/ensure-output-dirs/.*
+      - roles/fetch-subunit-output/.*
+      - roles/fetch-output/.*
+    run: test-playbooks/python/fetch-subunit-output-uv.yaml
+    vars:
+      zuul_use_fetch_output: true
+
+- job:
+    name: zuul-jobs-test-fetch-subunit-output-uv-synchronize
+    description: Test the fetch-subunit-output-uv role with uv
+    files:
+      - roles/ensure-output-dirs/.*
+      - roles/fetch-subunit-output/.*
+      - roles/fetch-output/.*
+    run: test-playbooks/python/fetch-subunit-output-uv.yaml
+    vars:
+      zuul_use_fetch_output: false
+
+- job:
     name: zuul-jobs-test-fetch-sphinx-output
     description: Test the fetch-sphinx-output
     files:
@@ -1117,6 +1139,8 @@
         - zuul-jobs-test-fetch-tox-output-synchronize
         - zuul-jobs-test-fetch-subunit-output
         - zuul-jobs-test-fetch-subunit-output-synchronize
+        - zuul-jobs-test-fetch-subunit-output-uv
+        - zuul-jobs-test-fetch-subunit-output-uv-synchronize
         - zuul-jobs-test-fetch-sphinx-output
         - zuul-jobs-test-fetch-sphinx-output-synchronize
         - zuul-jobs-test-fetch-sphinx-tarball-with-zuul-output

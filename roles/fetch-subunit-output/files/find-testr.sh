@@ -70,6 +70,12 @@ if [[ -d .nox ]] ; then
     done
 fi
 
+# Add .venv if it exists. This is where uv creates its venv, so if a
+# project is using uv, this is where its code will be.
+if [[ -d .venv ]] ; then
+    PATH=$(pwd)/.venv/bin:$PATH
+fi
+
 for command in $commands; do
     # Use -P instead of -p because we always want a path here even if
     # there is an alias or builtin. We also filter blank lines as we
