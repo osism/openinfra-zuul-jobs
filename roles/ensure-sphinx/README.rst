@@ -1,8 +1,10 @@
-Ensure sphinx is installed
+Ensure Sphinx is installed
 
-Installs sphinx. Also installs any dependencies needed in the first of
-doc/requirements.txt, releasenotes/requirements.txt and
-test-requirements.txt to be found.
+Installs Sphinx. Also installs any dependencies needed. These can be provided
+in one of: (a) a ``doc`` dependency group in ``pyproject.toml``, (b) a
+``doc/requirements.txt`` file, (c) a ``releasenotes/requirements.txt`` file, or
+(d) a ``test-requirements.txt`` file. The first file found in that order will
+be the one used.
 
 All pip installs are done with a provided constraints file, if given.
 
