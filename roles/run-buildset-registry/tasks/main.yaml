@@ -64,6 +64,10 @@
   zuul_return:
     secret_data:
       buildset_registry: "{{ buildset_registry }}"
+    data:
+      zuul:
+        redactions:
+          - "{{ registry_password }}"
   # This isn't strictly necessary with the current implemenation of
   # zuul_return but we set no_log: true in case the verbosity
   # changes.
