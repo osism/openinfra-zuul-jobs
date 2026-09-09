@@ -45,7 +45,7 @@
       when: ansible_distribution == 'Debian' or ansible_distribution == 'Ubuntu'
       block:
         - name: Run apt-get update
-          command: 'apt-get update'
+          command: 'apt-get update --error-on=any'
           register: _apt_get_output
           become: yes
           tags:
