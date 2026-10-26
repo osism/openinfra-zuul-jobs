@@ -51,7 +51,7 @@
 - name: Process subunit stream
   when:
     - testr_command.rc == 0
-    - testr_command.stdout
+    - testr_command.stdout | length > 0
   # Here we run steps that only apply when there is a valid subunity stream.
   # This is indicated through testr_command.stdout content.
   block:

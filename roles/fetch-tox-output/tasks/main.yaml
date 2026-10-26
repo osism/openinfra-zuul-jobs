@@ -25,7 +25,7 @@
 - name: Set envlist fact
   set_fact:
     envlist: "{{ tox_envlist.split(',') }}"
-  when: tox_envlist is defined and tox_envlist != 'ALL' and tox_envlist
+  when: tox_envlist is defined and tox_envlist != 'ALL' and tox_envlist | length > 0
 # tox version <= 3.13.2 throws an exception if
 # tox -l is run and envlist is not set so set
 # failed_when: false for any version below that
