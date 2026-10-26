@@ -6,7 +6,7 @@
 - name: Define subunit_html_command fact
   when:
     - find_subunit2html_output.rc == 0
-    - find_subunit2html_output.stdout
+    - find_subunit2html_output.stdout | length > 0
   set_fact:
     # We use the trim filter here on all stdout because for some reason
     # we occasionally get the command listed with a blank line prefix.
