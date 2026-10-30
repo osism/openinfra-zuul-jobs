@@ -12,6 +12,7 @@ Python Jobs
 .. zuul:autojob:: tox-py311
 .. zuul:autojob:: tox-py312
 .. zuul:autojob:: tox-py313
+.. zuul:autojob:: tox-py314
 .. zuul:autojob:: tox-docs
 .. zuul:autojob:: tox-linters
 .. zuul:autojob:: tox-molecule

@@ -226,6 +226,17 @@
       python_version: "3.13"
 
 - job:
+    name: tox-py314
+    parent: tox
+    description: |
+      Run unit tests for a Python project under cPython version 3.14.
+
+      Uses tox with the ``py314`` environment.
+    vars:
+      tox_envlist: py314
+      python_version: "3.14"
+
+- job:
     name: tox-docs
     # This is not parented to tox since we do not need
     # the roles from its parent unittests.
