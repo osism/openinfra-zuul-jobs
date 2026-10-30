@@ -16,6 +16,8 @@
             nodeset: ubuntu-noble
         - tox-py313:
             nodeset: debian-trixie-8GB
+        - tox-py314:
+            nodeset: ubuntu-resolute-8GB
     gate:
       jobs:
         - zuul-tox-docs
@@ -29,6 +31,8 @@
             nodeset: ubuntu-noble
         - tox-py313:
             nodeset: debian-trixie-8GB
+        - tox-py314:
+            nodeset: ubuntu-resolute-8GB
     promote:
       jobs:
         - zuul-promote-docs
