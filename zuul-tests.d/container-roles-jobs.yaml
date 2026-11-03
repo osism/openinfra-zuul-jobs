@@ -98,10 +98,6 @@
     abstract: true
     description: |
       A parent job for both docker and container image building jobs.
-    nodeset:
-      nodes:
-        - name: builder
-          label: ubuntu-jammy
     pre-run: test-playbooks/container/test-build-container-image-pre.yaml
     run: test-playbooks/container/test-build-container-image.yaml
 
@@ -155,11 +151,12 @@
       NOTE(mnaser): Since OpenDev doesn't natively support a provider that has
       both x86_64 and arm64 nodes, we're using the same architecture for both.
     nodeset:
+      # Specifying noble to align with the default nodeset in opendev.
       nodes:
         - name: amd64
-          label: ubuntu-jammy
+          label: ubuntu-noble
         - name: arm64
-          label: ubuntu-jammy
+          label: ubuntu-noble
 
 - job:
     name: zuul-jobs-test-build-container-image-podman-release

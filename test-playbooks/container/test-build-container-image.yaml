@@ -12,18 +12,22 @@
         # This is what the Zuul repo uses to tag its releases:
         tags: "{{ zuul.tag is defined | ternary([zuul.get('tag', '').split('.')[0], '.'.join(zuul.get('tag', '').split('.')[:2]), zuul.get('tag', '')], ['latest']) }}"
     _multiarch_container_images:
-      - context: test-playbooks/container/docker
+      - context: test-playbooks/container/named-context
         registry: localhost
         repository: localhost/testrepo
         # This is what the Zuul repo uses to tag its releases:
         tags: "{{ zuul.tag is defined | ternary([zuul.get('tag', '').split('.')[0], '.'.join(zuul.get('tag', '').split('.')[:2]), zuul.get('tag', '')], ['latest']) }}"
         arch: ['linux/amd64', 'linux/arm64']
+        extra_build_contexts:
+          extra-test: "{{ zuul.project.src_dir }}/test-playbooks/container/named-context/extra"
     _normal_container_images:
-      - context: test-playbooks/container/docker
+      - context: test-playbooks/container/named-context
         registry: localhost
         repository: localhost/testrepo
         # This is what the Zuul repo uses to tag its releases:
         tags: "{{ zuul.tag is defined | ternary([zuul.get('tag', '').split('.')[0], '.'.join(zuul.get('tag', '').split('.')[:2]), zuul.get('tag', '')], ['latest']) }}"
+        extra_build_contexts:
+          extra-test: "{{ zuul.project.src_dir }}/test-playbooks/container/named-context/extra"
   tasks:
     - name: Set docker_images variable
       when: "roleset == 'docker'"
@@ -47,6 +51,7 @@
           executor: "{{ old_zuul.executor }}"
           newrev: c12f3fe1defe8b61d59061363c9c04fb520dae18
           project: "{{ old_zuul.project }}"
+          projects: "{{ old_zuul.projects }}"
           ref: refs/tags/3.19.0
           tag: 3.19.0
 

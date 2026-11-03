@@ -51,6 +51,9 @@
       fail:
         msg: "Multiarch podman is not yet implemented"
 
+- name: Inject named build contexts from zuul.projects
+  include_tasks: named-context.yaml
+
 - name: Normal podman build block
   when: container_command == 'podman'
   block:
