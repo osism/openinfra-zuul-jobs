@@ -26,6 +26,11 @@
       --tag {{ zj_image.repository }}:{{ tag_prefix }}{{ tag }}
       --tag {{ zj_image.repository }}:{{ tag }}
     {% endfor -%}
+    {% set contexts = (zj_project_named_build_contexts | default({}))
+       | combine(zj_image.extra_build_contexts | default({})) -%}
+    {% for name, path in contexts.items() -%}
+      --build-context {{ name }}={{ [ansible_user_dir, path] | path_join | quote }}
+    {% endfor -%}
     {% for label in zj_image.labels | default([]) -%}
       --label "{{ label }}"
     {% endfor %}

@@ -1,0 +1,35 @@
+- name: Ask the container tool whether it supports --build-context
+  command: "{{ container_command }} build --help"
+  environment: "{{ container_build_extra_env | default({}) }}"
+  register: zj_build_help
+  changed_when: false
+
+- name: Set flags depending on --build-context support
+  set_fact:
+    zj_supports_build_context: "{{ '--build-context' in zj_build_help.stdout }}"
+    zj_uses_build_contexts: >-
+      {{ container_images
+         | map(attribute='extra_build_contexts', default={})
+         | select
+         | list
+         | length > 0 }}
+
+- name: Require --build-context support
+  assert:
+    that:
+      - zj_supports_build_context or not zj_uses_build_contexts
+    fail_msg: >-
+      container_images uses extra_build_contexts, but
+      "{{ container_command }} build" does not support the
+      --build-context flag.
+
+- name: Build named build contexts from Zuul projects
+  when: zj_supports_build_context
+  set_fact:
+    zj_project_named_build_contexts: >-
+      {{ zj_project_named_build_contexts | default({})
+         | combine({zj_project.canonical_name | lower: zj_project.src_dir}) }}
+  loop: "{{ zuul.projects.values() | list }}"
+  loop_control:
+    loop_var: zj_project
+    label: "{{ zj_project.canonical_name }}"

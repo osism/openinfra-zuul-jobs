@@ -114,6 +114,19 @@ build performed by the build role in the ``gate``.  It then copies
 this image from the intermediate-registry to the final location in the
 remote registry.
 
+*Build Contexts*
+
+Zuul provides Named Build Contexts for every project in
+``zuul.projects``, named for the projects ``canonical_name``. This
+allows using Dockerfile constructs such as:
+
+::
+
+  COPY --from=opendev.org/zuul/zuul-jobs README.rst /from-project
+
+A user can additionally provide specific extra named build contexts via
+:zuul:rolevar:`build-container-image.container_images.extra_build_contexts`
+
 *Dependencies*
 
 The build and upload roles require a container runtime that should be
@@ -263,6 +276,19 @@ promote job assumes `skopeo` is available on the executor.
       context.  A ``-build-arg`` called ``ZUUL_SIBLINGS`` will be
       added with each sibling project.  Note that projects here must
       be listed in ``required-projects``.
+
+   .. zuul:rolevar:: extra_build_contexts
+      :type: dict
+
+      Optional: a dict of named build contexts. Keys will be used
+      as the name of the build context, and values will be path to
+      the build context. Paths are relative to
+      ``{{ansible_user_dir}}``.
+
+      This works with docker as installed by :zuul:role:`ensure-docker`
+      unless ``use_upstream_docker`` is false, and with podman
+      everywhere except Ubuntu Jammy. The role fails early if this is
+      set and the container tool does not support it.
 
 .. zuul:rolevar:: container_build_extra_env
    :type: dict
