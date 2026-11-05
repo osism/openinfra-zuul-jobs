@@ -23,13 +23,41 @@
       "{{ container_command }} build" does not support the
       --build-context flag.
 
+# Protect against someone moving a source dir out of the way
+- name: Check which Zuul project source dirs exist
+  when: zj_supports_build_context
+  stat:
+    path: "{{ ansible_user_dir }}/{{ zj_project.src_dir }}"
+    get_checksum: false
+    get_mime: false
+    get_attributes: false
+  loop: "{{ zuul.projects.values() | list }}"
+  loop_control:
+    loop_var: zj_project
+    label: "{{ zj_project.canonical_name }}"
+  register: zj_project_src_stat
+
 - name: Build named build contexts from Zuul projects
   when: zj_supports_build_context
   set_fact:
     zj_project_named_build_contexts: >-
       {{ zj_project_named_build_contexts | default({})
-         | combine({zj_project.canonical_name | lower: zj_project.src_dir}) }}
-  loop: "{{ zuul.projects.values() | list }}"
+         | combine({
+           zj_stat.zj_project.canonical_name | lower: zj_stat.zj_project.src_dir}) }}
+  # Check stat is defined because ansible renders loops
+  # before whens, so if we when out the earlier stat
+  # calls, results here won't have a stat attribute.
+  # Because *that* is *clearly* the obvious behavior.
+  loop: >-
+      {{ zj_project_src_stat.results
+       | selectattr('stat', 'defined')
+       | selectattr('stat.exists')
+       | selectattr('stat.isdir')
+       | list }}
   loop_control:
-    loop_var: zj_project
-    label: "{{ zj_project.canonical_name }}"
+    # Note for myself because I had to learn this.
+    # Register with a loop in ansible injects the
+    # loop_var into the register entries. That's
+    # how we get a zj_project in the zj_stat var.
+    loop_var: zj_stat
+    label: "{{ zj_stat.zj_project.canonical_name }}"
