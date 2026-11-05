@@ -48,6 +48,11 @@ def update_one_project(args, project, output):
         run("git config --local --unset receive.denyDeleteCurrent", cwd=cwd)
     # checkout the branch matching the branch set up by the executor
     out = run("git checkout --quiet %s" % (project['checkout'],), cwd=cwd)
+    # If the repo was not present, we may have rsync'd a sparse
+    # checkout; disable that so that we get the same result either
+    # way.
+    if state == 'not-present':
+        run("git sparse-checkout disable", cwd=cwd, check=False)
     output['checkout'] = out.stdout.decode('utf8').strip()
     # put out a status line with the current HEAD
     out = run("git log --pretty=oneline -1", cwd=cwd)
