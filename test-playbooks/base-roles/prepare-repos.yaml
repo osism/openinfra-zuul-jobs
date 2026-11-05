@@ -1,3 +1,11 @@
+- name: Prepare to test the prepare-repos role
+  hosts: localhost
+  tasks:
+    - name: Set sparse-checkout on one of the repos
+      command: git sparse-checkout set --skip-checks
+      args:
+        chdir: "{{ zuul_user_dir }}/src/opendev.org/opendev/base-jobs"
+
 - name: Test the prepare-repos role
   hosts: all
   pre_tasks:
@@ -6,6 +14,10 @@
         state: absent
         path: "{{ ansible_user_dir }}/{{ item.value.src_dir }}"
       with_dict: "{{ zuul.projects }}"
+    - name: Remove one of the cached repos
+      file:
+        state: absent
+        path: "/opt/git/opendev.org/opendev/base-jobs"
 
   roles:
     - role: prepare-repos
@@ -14,14 +26,14 @@
     # Also check that the project being tested is being prepared.
     # We're checking them explicitly rather than with_items on zuul.projects
     # in case there is a regression which would take an item out.
-    - name: Check that opendev/base-jobs was prepared
+    - name: Check that opendev/base-jobs was prepared and not sparse
       stat:
-        path: "{{ ansible_user_dir }}/src/opendev.org/opendev/base-jobs"
+        path: "{{ ansible_user_dir }}/src/opendev.org/opendev/base-jobs/zuul.d/jobs.yaml"
       register: base_jobs
 
-    - name: Check that zuul/project-config was prepared
+    - name: Check that zuul/project-config was prepared and not sparse
       stat:
-        path: "{{ ansible_user_dir }}/src/opendev.org/zuul/project-config"
+        path: "{{ ansible_user_dir }}/src/opendev.org/zuul/project-config/zuul.d/jobs.yaml"
       register: project_config
 
     - name: Check this project was prepared
@@ -35,3 +47,11 @@
           - base_jobs.stat.exists
           - project_config.stat.exists
           - self_config.stat.exists
+
+- name: Cleanup after prepare-repos test
+  hosts: localhost
+  tasks:
+    - name: Disable sparse-checkout on one of the repos
+      command: git sparse-checkout disable
+      args:
+        chdir: "{{ zuul_user_dir }}/src/opendev.org/opendev/base-jobs"
