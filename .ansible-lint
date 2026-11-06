@@ -1,4 +1,6 @@
-parseable: true
+# We pin ansible-lint versions on purpose. Tell it to not
+# fetch updated schema versions from upstream main
+offline: true
 quiet: false
 skip_list:
   - meta-no-info  # No 'galaxy_info' found
