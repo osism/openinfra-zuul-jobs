@@ -601,12 +601,10 @@
     description: |
       Build documentation using Sphinx
 
-      Additional requirements can be provided in a project in one of: (a) a
-      ``doc`` dependency group in ``pyproject.toml``, (b) a
-      ``doc/requirements.txt`` file, or (c) a ``test-requirements.txt`` file.
-      The first file found in that order will be the one used. Non-python
-      distro requirements can be specified in ``bindep.txt`` using the ``doc``
-      tag.
+      Additional requirements can be provided in a project in either the
+      file ``doc/requirements.txt`` or ``test-requirements.txt``. (The first
+      file found in that order will be the one used) Non-python distro
+      requirements can be specified in ``bindep.txt`` using the ``doc`` tag.
 
       Runs `whereto https://docs.openstack.org/whereto/latest/` after the build
       if it is installed.
@@ -636,12 +634,10 @@
     description: |
       Build releasenotes using reno
 
-      Additional requirements can be provided in a project in one of: (a) a
-      ``doc`` dependency group in ``pyproject.toml``, (b) a
-      ``doc/requirements.txt`` file, (c) a ``releasenotes/requirements.txt``
-      file, or (d) a ``test-requirements.txt`` file. The first file found in
-      that order will be the one used. Non-python distro requirements can be
-      specified in ``bindep.txt`` using the ``doc`` tag.
+      Additional requirements can be provided in a project in either the
+      file ``doc/requirements.txt`` or ``test-requirements.txt``. (The first
+      file found in that order will be the one used) Non-python distro
+      requirements can be specified in ``bindep.txt`` using the ``doc`` tag.
 
       Responds to these variables:
 
@@ -669,7 +665,6 @@
       - bindep.txt
       - doc/requirements.txt
       - test-requirements.txt
-      - pyproject.toml
       - tox.ini
 
 - job:
