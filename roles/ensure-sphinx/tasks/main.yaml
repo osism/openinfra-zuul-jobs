@@ -21,25 +21,6 @@
   include_role:
     name: find-constraints
 
-- name: Check if pyproject.toml exists
-  stat:
-    path: "{{ zuul_work_dir }}/pyproject.toml"
-  register: pyproject_stat
-
-- name: Read pyproject.toml file
-  slurp:
-    src: "{{ zuul_work_dir }}/pyproject.toml"
-  register: pyproject_raw
-  when: pyproject_stat.stat.exists
-
-- name: Check if pyproject.toml has a doc dependency group
-  set_fact:
-    have_doc_dependency_group: >-
-      {{
-        (pyproject_raw.content | b64decode | from_toml).get('dependency-groups', {}).get('doc') is not none
-      }}
-  when: pyproject_stat.stat.exists and pyproject_raw is not skipped
-
 # We're not using with_first_found because the files are remote, not local.
 # We want to use doc/requirements.txt or releasenotes/requirements.txt
 # if it exists else we want to fallback to test-requirements.txt.
@@ -55,7 +36,6 @@
           fi
       done
   register: requirements_file
-  when: not (have_doc_dependency_group | default(false))
 
 # Ensure we have the latest pip and setuptools in the sphinx venv, not the system
 # one.  Older pips don't do things like parse version constraints or
@@ -80,21 +60,11 @@
     virtualenv_command: "{{ ensure_pip_virtualenv_command }}"
     extra_args: "{{ upper_constraints | default(omit) }}"
 
-# We need to call pip manually since ansible.builtins.pip requires either a package
-# name or requirements.txt file (as of ansible-core 2.21.x)
-- name: Install found doc requirements from dependency groups
-  command:
-    argv: "{{ [zuul_work_virtualenv + '/bin/pip', 'install', '--group', 'doc'] + (upper_constraints.split() if upper_constraints is defined else []) }}"
-    chdir: "{{ zuul_work_dir }}"
-  when: have_doc_dependency_group | default(false)
-
-- name: Install found doc requirements from requirements files
+- name: Install found doc requirements
   pip:
     requirements: "{{ requirements_file.stdout }}"
     chdir: "{{ zuul_work_dir }}"
     virtualenv: "{{ zuul_work_virtualenv }}"
     virtualenv_command: "{{ ensure_pip_virtualenv_command }}"
     extra_args: "{{ upper_constraints | default(omit) }}"
-  when:
-    - not (have_doc_dependency_group | default(false))
-    - requirements_file.stdout_lines | length > 0
+  when: requirements_file.stdout_lines | length > 0
