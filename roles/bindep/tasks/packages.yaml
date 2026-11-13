@@ -8,6 +8,14 @@
   failed_when: false
   changed_when: false
 
+- name: Update apt indexes before installing packages
+  apt:
+    update_cache: true
+  become: true
+  when:
+    - bindep_output.stdout_lines | length > 0
+    - ansible_os_family == 'Debian'
+
 - name: Install distro packages from bindep
   package:
     name: "{{ bindep_output.stdout_lines }}"
