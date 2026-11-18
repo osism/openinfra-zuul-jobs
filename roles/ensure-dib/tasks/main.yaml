@@ -3,6 +3,13 @@
     msg: "This role supports Debian and Ubuntu distributions only"
   when: ansible_distribution not in ["Debian", "Ubuntu"]
 
+- name: Update apt indexes before installing packages
+  apt:
+    update_cache: true
+  become: true
+  when:
+    - ansible_os_family == 'Debian'
+
 - name: Install diskimage-builder requirements
   become: true
   package:
