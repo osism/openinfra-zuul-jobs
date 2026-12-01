@@ -14,6 +14,12 @@
   set_fact:
     python_version: "{{ lookup('ansible.builtin.file', zuul.executor.work_root ~ '/' ~ zuul.project.src_dir ~ '/.python-version') }}"
 
+- name: Update apt indexes before installing packages
+  apt:
+    update_cache: true
+  become: true
+  when: ansible_os_family == 'Debian'
+
 - name: Install python build depends
   become: true
   package:
