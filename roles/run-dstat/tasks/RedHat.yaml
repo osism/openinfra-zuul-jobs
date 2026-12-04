@@ -1,0 +1,6 @@
+- name: Install dstat
+  package:
+    name: pcp-system-tools
+    state: present
+  become: true
+  failed_when: false
